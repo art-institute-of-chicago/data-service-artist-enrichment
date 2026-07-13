@@ -244,6 +244,10 @@ class ArtistEnrichCommand extends Command
                 $artist = $this->service->enrich($artistData);
                 $this->stats['processed']++;
                 $this->incrementStatByStatus($artist->enrichment_status);
+
+                if ($this->output->isVerbose()) {
+                    $this->showDetails($artistData['id']);
+                }
             } catch (\Exception $e) {
                 $this->stats['errors']++;
                 $this->warn("Error on artist {$artistData['id']}: {$e->getMessage()}");
