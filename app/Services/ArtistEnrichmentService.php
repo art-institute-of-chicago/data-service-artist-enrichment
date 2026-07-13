@@ -122,7 +122,9 @@ class ArtistEnrichmentService
             if (is_string($alt) && strlen(trim($alt)) > 0 && $alt !== $artist['title']) {
                 $results = $this->wikidata->searchEntities($alt, 3);
                 $found = $this->mergeCandidates($found, $results);
-                if (count($found) >= 10) break;
+                if (count($found) >= 10) {
+                    break;
+                }
             }
         }
 
@@ -263,13 +265,17 @@ class ArtistEnrichmentService
     {
         $title = $artistArray['title'];
 
-        if ($this->tryGndFallback($artist, $title, $artistArray)) return;
+        if ($this->tryGndFallback($artist, $title, $artistArray)) {
+            return;
+        }
 
         $artist->enrichment_status = 'no_match';
         $artist->match_source = null;
 
         $this->logStep(
-            $artist->id, 'fallbacks_exhausted', 'no_match',
+            $artist->id,
+            'fallbacks_exhausted',
+            'no_match',
             ['title' => $title],
             ['sources_tried' => ['gnd']],
             null,
@@ -328,7 +334,9 @@ class ArtistEnrichmentService
 
         foreach ($results as $result) {
             $name = $nameExtractor($result);
-            if (empty($name)) continue;
+            if (empty($name)) {
+                continue;
+            }
 
             $sim = 0;
             similar_text($this->matcher->normalize($title), $this->matcher->normalize($name), $sim);
@@ -363,7 +371,9 @@ class ArtistEnrichmentService
         $artist->match_confidence = $confidence;
 
         $this->logStep(
-            $artist->id, "{$source}_fallback", 'match',
+            $artist->id,
+            "{$source}_fallback",
+            'match',
             ['title' => $artist->title],
             $logData,
             null,
@@ -377,7 +387,9 @@ class ArtistEnrichmentService
     protected function logFallbackAttempt(Artist $artist, string $source, array $data, float $startTime): void
     {
         $this->logStep(
-            $artist->id, "{$source}_fallback", 'no_match',
+            $artist->id,
+            "{$source}_fallback",
+            'no_match',
             ['title' => $artist->title],
             $data,
             null,
@@ -400,7 +412,9 @@ class ArtistEnrichmentService
             $this->currentRun?->incrementCounter('errors');
 
             $this->logStep(
-                $artist->id, 'store', 'conflict',
+                $artist->id,
+                'store',
+                'conflict',
                 ['existing_ulan' => $existingUlan, 'wikidata_ulan' => $wikidataUlan],
                 $matchResult['vocab_ids'],
                 'ULAN conflict: existing vs Wikidata mismatch',
@@ -434,7 +448,9 @@ class ArtistEnrichmentService
         $artist->match_source = 'wikidata';
 
         $this->logStep(
-            $artist->id, 'store', 'success',
+            $artist->id,
+            'store',
+            'success',
             ['qid' => $matchResult['qid']],
             $matchResult['vocab_ids'],
             null,
@@ -522,11 +538,15 @@ class ArtistEnrichmentService
         $norm = [$this->matcher, 'normalize'];
 
         foreach ($artworks as $artworkTitle) {
-            if (empty($artworkTitle)) continue;
+            if (empty($artworkTitle)) {
+                continue;
+            }
             $an = $norm($artworkTitle);
 
             foreach ($notableLabels as $qid => $label) {
-                if (empty($label)) continue;
+                if (empty($label)) {
+                    continue;
+                }
                 $ln = $norm($label);
 
                 if ($an === $ln || (strlen($an) > 5 && (str_contains($ln, $an) || str_contains($an, $ln)))) {

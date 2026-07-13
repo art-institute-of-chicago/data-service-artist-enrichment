@@ -91,9 +91,15 @@ class ArtistEnrichCommand extends Command
 
     protected function determineMode(bool $isFull, bool $hasArtistIds, ?int $limit): string
     {
-        if ($hasArtistIds) return 'single';
-        if ($isFull) return 'full';
-        if ($limit) return 'limit';
+        if ($hasArtistIds) {
+            return 'single';
+        }
+        if ($isFull) {
+            return 'full';
+        }
+        if ($limit) {
+            return 'limit';
+        }
         return 'incremental';
     }
 
@@ -105,8 +111,12 @@ class ArtistEnrichCommand extends Command
             'min_confidence' => (int) $this->option('min-confidence'),
         ];
 
-        if (!empty($artistIds)) $params['artist_ids'] = $artistIds;
-        if ($limit) $params['limit'] = $limit;
+        if (!empty($artistIds)) {
+            $params['artist_ids'] = $artistIds;
+        }
+        if ($limit) {
+            $params['limit'] = $limit;
+        }
 
         return EnrichmentRun::create([
             'command' => 'artist:enrich',
@@ -152,7 +162,9 @@ class ArtistEnrichCommand extends Command
 
     protected function showDetails(int $artistId): void
     {
-        if (!$this->run) return;
+        if (!$this->run) {
+            return;
+        }
 
         $logs = \App\Models\EnrichmentLog::where('enrichment_run_id', $this->run->id)
             ->where('artist_id', $artistId)
@@ -160,7 +172,9 @@ class ArtistEnrichCommand extends Command
             ->get();
 
         foreach ($logs as $log) {
-            if ($log->step === 'enrich_complete') continue;
+            if ($log->step === 'enrich_complete') {
+                continue;
+            }
 
             $out = $log->output;
 
@@ -204,12 +218,10 @@ class ArtistEnrichCommand extends Command
                         $this->line("  <comment>↳</comment> $w");
                     }
                 }
-
             } elseif (in_array($log->step, ['gnd_fallback', 'bnf_fallback'])) {
                 $count = $out['candidates'] ?? 0;
                 $status = $log->status === 'match' ? 'matched' : 'no match';
                 $this->line("  <comment>{$log->step}:</comment> {$count} candidates, {$status}");
-
             } elseif ($log->step === 'fallbacks_exhausted') {
                 $tried = implode(' → ', $out['sources_tried'] ?? []);
                 $this->line("  <comment>Fallbacks:</comment> {$tried} — all exhausted");
@@ -315,7 +327,9 @@ class ArtistEnrichCommand extends Command
 
     protected function persistRunStats(): void
     {
-        if (!$this->run) return;
+        if (!$this->run) {
+            return;
+        }
 
         $this->run->update([
             'processed' => $this->stats['processed'],
@@ -328,7 +342,9 @@ class ArtistEnrichCommand extends Command
 
     protected function finalizeRun(string $status): void
     {
-        if (!$this->run) return;
+        if (!$this->run) {
+            return;
+        }
 
         $this->run->update([
             'status' => $status,

@@ -159,11 +159,15 @@ class FuzzyMatcher
         if (!empty($notableLabels)) {
             $matches = 0;
             foreach ($artworks as $artworkTitle) {
-                if (empty($artworkTitle)) continue;
+                if (empty($artworkTitle)) {
+                    continue;
+                }
                 $artworkNorm = $this->normalize($artworkTitle);
 
                 foreach ($notableLabels as $qid => $label) {
-                    if (empty($label)) continue;
+                    if (empty($label)) {
+                        continue;
+                    }
                     $labelNorm = $this->normalize($label);
 
                     // Exact match after normalization
